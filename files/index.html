@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SERPENTINE — Snake Game</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!--              MAIN GAME WRAPPER              -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="app-wrapper">
+
+    <!-- Ambient background particles -->
+    <div class="bg-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- ─── HEADER ─── -->
+    <header class="game-header">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <h1>SERPENTINE</h1>
+      </div>
+      <div class="header-controls">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="mute-icon">🔊</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <main class="game-main">
+
+      <!-- LEFT PANEL: Score & Info -->
+      <aside class="side-panel left-panel">
+        <div class="stat-card">
+          <div class="stat-label">SCORE</div>
+          <div class="stat-value" id="score-display">0</div>
+          <div id="score-pop" class="score-pop"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">HIGH SCORE</div>
+          <div class="stat-value hi" id="hiscore-display">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LENGTH</div>
+          <div class="stat-value" id="length-display">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LEVEL</div>
+          <div class="stat-value" id="level-display">1</div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Canvas + Overlays -->
+      <div class="canvas-container">
+
+        <!-- Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- ── START SCREEN ── -->
+        <div class="overlay" id="overlay-start">
+          <div class="overlay-content">
+            <div class="overlay-icon pulse-glow">◈</div>
+            <h2>SERPENTINE</h2>
+            <p class="subtitle">Navigate. Consume. Survive.</p>
+
+            <div class="difficulty-selector" id="difficulty-selector">
+              <div class="diff-label">SELECT DIFFICULTY</div>
+              <div class="diff-buttons">
+                <button class="diff-btn active" data-diff="easy">EASY</button>
+                <button class="diff-btn" data-diff="medium">MEDIUM</button>
+                <button class="diff-btn" data-diff="hard">HARD</button>
+              </div>
+            </div>
+
+            <div class="mode-toggles">
+              <label class="toggle-item">
+                <input type="checkbox" id="wrap-mode" />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">WRAP-AROUND MODE</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="obstacles-mode" />
+                <span class="toggle-track"></span>
+                <span class="toggle-text">OBSTACLE MODE</span>
+              </label>
+            </div>
+
+            <button class="btn-primary" id="btn-start">START GAME</button>
+
+            <div class="key-hints">
+              <span>↑↓←→ / WASD — Move</span>
+              <span>SPACE — Pause</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── COUNTDOWN ── -->
+        <div class="overlay hidden" id="overlay-countdown">
+          <div class="countdown-number" id="countdown-num">3</div>
+        </div>
+
+        <!-- ── PAUSE SCREEN ── -->
+        <div class="overlay hidden" id="overlay-pause">
+          <div class="overlay-content">
+            <div class="overlay-icon">⏸</div>
+            <h2>PAUSED</h2>
+            <p class="subtitle">Take a breath.</p>
+            <button class="btn-primary" id="btn-resume">RESUME</button>
+            <button class="btn-secondary" id="btn-restart-pause">RESTART</button>
+          </div>
+        </div>
+
+        <!-- ── GAME OVER SCREEN ── -->
+        <div class="overlay hidden" id="overlay-gameover">
+          <div class="overlay-content">
+            <div class="overlay-icon crash-icon">✕</div>
+            <h2 id="go-title">GAME OVER</h2>
+            <div class="go-stats">
+              <div class="go-stat">
+                <span class="go-stat-label">SCORE</span>
+                <span class="go-stat-val" id="go-score">0</span>
+              </div>
+              <div class="go-stat">
+                <span class="go-stat-label">LENGTH</span>
+                <span class="go-stat-val" id="go-length">0</span>
+              </div>
+              <div class="go-stat">
+                <span class="go-stat-label">LEVEL</span>
+                <span class="go-stat-val" id="go-level">0</span>
+              </div>
+            </div>
+            <div id="new-record-badge" class="new-record hidden">✦ NEW RECORD ✦</div>
+            <button class="btn-primary" id="btn-restart">PLAY AGAIN</button>
+            <button class="btn-secondary" id="btn-menu">MAIN MENU</button>
+          </div>
+        </div>
+
+      </div><!-- /canvas-container -->
+
+      <!-- RIGHT PANEL: Controls Info + Mobile buttons -->
+      <aside class="side-panel right-panel">
+        <div class="controls-info">
+          <div class="ctrl-label">CONTROLS</div>
+          <div class="ctrl-item"><kbd>↑↓←→</kbd> Move</div>
+          <div class="ctrl-item"><kbd>WASD</kbd> Move</div>
+          <div class="ctrl-item"><kbd>SPC</kbd> Pause</div>
+        </div>
+        <div class="mode-info" id="mode-info">
+          <div class="ctrl-label">MODE</div>
+          <div class="mode-badge" id="diff-badge">EASY</div>
+          <div class="mode-badge" id="wrap-badge" style="display:none">WRAP</div>
+          <div class="mode-badge" id="obs-badge" style="display:none">OBSTACLES</div>
+        </div>
+
+        <!-- In-game action buttons -->
+        <div class="action-buttons">
+          <button class="btn-action" id="btn-pause-game">⏸ PAUSE</button>
+          <button class="btn-action" id="btn-restart-game">↺ RESTART</button>
+        </div>
+      </aside>
+
+    </main><!-- /game-main -->
+
+    <!-- ─── MOBILE TOUCH CONTROLS ─── -->
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="dpad">
+        <button class="dpad-btn" id="dpad-up" aria-label="Up">▲</button>
+        <div class="dpad-row">
+          <button class="dpad-btn" id="dpad-left" aria-label="Left">◄</button>
+          <div class="dpad-center">◈</div>
+          <button class="dpad-btn" id="dpad-right" aria-label="Right">►</button>
+        </div>
+        <button class="dpad-btn" id="dpad-down" aria-label="Down">▼</button>
+      </div>
+    </div>
+
+    <!-- ─── SETTINGS PANEL ─── -->
+    <div class="settings-panel hidden" id="settings-panel">
+      <div class="settings-inner">
+        <h3>SETTINGS</h3>
+        <button class="settings-close" id="settings-close">✕</button>
+
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <label class="toggle-item">
+            <input type="checkbox" id="setting-sound" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Canvas Grid</span>
+          <label class="toggle-item">
+            <input type="checkbox" id="setting-grid" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Glow Effects</span>
+          <label class="toggle-item">
+            <input type="checkbox" id="setting-glow" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
